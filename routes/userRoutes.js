@@ -3,19 +3,22 @@ const { body, param } = require('express-validator');
 const {
   getUsers,
   getUserById,
+  deleteUser,
   updateMe,
   uploadAvatar,
   getMyTasks
 } = require('../controllers/userController');
-const { protect } = require('../middlewares/authMiddleware');
+const { protect, admin } = require('../middlewares/authMiddleware');
 const validate = require('../middlewares/validationMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
 
 const router = express.Router();
 
-router.get('/', protect, getUsers);
+router.get('/', protect, admin, getUsers);
 router.get('/my-tasks', protect, getMyTasks);
 router.get('/:id', protect, [param('id').isMongoId().withMessage('Invalid user id')], validate, getUserById);
+
+router.delete('/:id', protect, admin, [param('id').isMongoId().withMessage('Invalid user id')], validate, deleteUser);
 
 router.put(
   '/me',

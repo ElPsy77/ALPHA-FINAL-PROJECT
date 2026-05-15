@@ -1,6 +1,6 @@
 const express = require('express');
 const { body } = require('express-validator');
-const { register, login, getMe } = require('../controllers/authController');
+const { register, login, getMe, verifyEmail } = require('../controllers/authController');
 const { protect } = require('../middlewares/authMiddleware');
 const validate = require('../middlewares/validationMiddleware');
 
@@ -15,6 +15,16 @@ router.post(
   ],
   validate,
   register
+);
+
+router.post(
+  '/verify-email',
+  [
+    body('email').isEmail().withMessage('Please provide a valid email').normalizeEmail(),
+    body('code').notEmpty().withMessage('Verification code is required')
+  ],
+  validate,
+  verifyEmail
 );
 
 router.post(
