@@ -1,34 +1,24 @@
-const nodemailer = require("nodemailer");
+const mailgun = require("mailgun.js");
 
 const sendEmail = async options => {
-  const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST || "smtp.gmail.com",
-    port: Number(process.env.EMAIL_PORT || 587),
-    secure: process.env.EMAIL_SECURE === "true" || false,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-    tls: {
-      rejectUnauthorized: false,
-    },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 10000,
-  });
-
-  const mailOptions = {
-    from: `"TaskTracker" <${process.env.EMAIL_USER}>`,
-    to: options.email,
-    subject: options.subject,
-    text: options.message,
-  };
-
   try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Email sent: " + info.response);
+    const mg = new mailgun({
+      key: process.env.MAILGUN_API_KEY,
+      domain: process.env.MAILGUN_DOMAIN,
+    });
+
+    const messageData = {
+      from: `TaskTracker <noreply@${process.env.MAILGUN_DOMAIN}>`,
+      to: options.email,
+      subject: options.subject,
+      text: options.message,
+    };
+
+    const response = await mg.messages.create(process.env.MAILGUN_DOMAIN, messageData);
+
+    console.log("Email sent successfully:", response.id);
   } catch (error) {
-    console.error("Nodemailer error:", error);
+    console.error("Mailgun error:", error);
     throw error;
   }
 };
